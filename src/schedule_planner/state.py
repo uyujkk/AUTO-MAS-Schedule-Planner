@@ -65,6 +65,8 @@ class AutoOptions(_Strict):
 
 class PlannerState(_Strict):
     busy: list[BusyWindow] = Field(default_factory=list, max_length=50)
+    # 到点时正在忙碌时段里就不自动启动（需要宿主提供派发前检查）；默认只用于规划和提醒。
+    blockDuringBusy: bool = False
     stamina: dict[str, StaminaOverride] = Field(default_factory=dict, max_length=50)
     order: list[str] = Field(default_factory=list, max_length=500)
     # 队列 ID → 手填的单次耗时（分钟），优先于历史估算。

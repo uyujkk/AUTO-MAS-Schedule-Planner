@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-mas-schedule-planner"
-version = "0.1.0"
+version = "0.2.0"
 description = "Plan timed queue starts in AUTO-MAS Tools: drag, auto-arrange, slack, stamina overflow and busy hours"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

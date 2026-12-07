@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Mapping
 from datetime import datetime
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, ClassVar, cast
 
 from auto_mas_core import (
     ConfigGroup,
@@ -21,6 +22,7 @@ from pydantic import Field, ValidationError
 
 from .apply import ApplyRequest, StaleChanges, apply_changes
 from .durations import Estimate, estimates_for, read_history
+from .guard import decide
 from .overview import build_overview, script_names_by_queue
 from .state import PlannerState, dump_state, load_state
 
@@ -46,6 +48,10 @@ def _host() -> Any:
 
 class SchedulePlanner(ExtensionPlugin):
     config_class = PlannerConfig
+    # 宿主在定时、循环启动前询问；旧宿主没有这个扩展点时不会调用，不影响其它功能。
+    provides_services: ClassVar[Mapping[str, str]] = {
+        "scheduler.dispatch_guard.schedule_planner": "check_dispatch"
+    }
 
     @property
     def _config(self) -> PlannerConfig:
@@ -66,6 +72,14 @@ class SchedulePlanner(ExtensionPlugin):
             logger.warning(f"读取历史记录失败：{type(error).__name__}: {error}")
             return {}, "unavailable"
         return estimates_for(script_names_by_queue(queues, find), by_script), "ok"
+
+    async def check_dispatch(
+        self, *, queue_id: str, trigger: str, planned: datetime | None
+    ) -> dict[str, object]:
+        decision = decide(self._state(), datetime.now().astimezone())
+        if not decision["allow"]:
+            logger.info(f"{decision['reason']}，不自动启动队列 {queue_id}（{trigger}）")
+        return decision
 
     @plugin_route("/overview")
     async def overview(self) -> dict[str, Any]:

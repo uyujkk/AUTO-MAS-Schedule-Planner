@@ -320,6 +320,9 @@
                 {{ t('planBusyCustom') }}
               </a-button>
             </div>
+            <a-checkbox v-model:checked="settings.blockDuringBusy" class="busy-block">{{
+              t('planBusyBlock')
+            }}</a-checkbox>
             <p class="panel-note">{{ t('planBusyNote') }}</p>
           </section>
         </div>
@@ -447,6 +450,7 @@ const listSep = computed(() => (props.panel.locale.value.startsWith('en') ? ', '
 
 interface Settings {
   busy: BusyWindow[]
+  blockDuringBusy: boolean
   stamina: StaminaOverrides
   order: string[]
   durations: Record<string, number>
@@ -462,6 +466,7 @@ interface Settings {
 }
 const defaults = (): Settings => ({
   busy: [],
+  blockDuringBusy: false,
   stamina: {},
   order: [],
   durations: {},

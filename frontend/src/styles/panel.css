@@ -493,6 +493,10 @@
   gap: 6px;
 }
 
+.busy-block {
+  margin-top: 10px;
+}
+
 .change-list {
   display: flex;
   flex-direction: column;
