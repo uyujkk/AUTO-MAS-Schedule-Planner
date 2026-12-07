@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auto-mas-schedule-planner"
+version = "0.1.0"
+description = "Plan timed queue starts in AUTO-MAS Tools: drag, auto-arrange, slack, stamina overflow and busy hours"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+keywords = ["auto-mas-plugin", "auto-mas-id:schedule_planner"]
+dependencies = ["auto-mas-core>=5.10.0b2,<6"]
+
+[project.urls]
+Repository = "https://github.com/uyujkk/AUTO-MAS-Schedule-Planner"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+schedule_planner = ["i18n/*.json", "ui/*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88

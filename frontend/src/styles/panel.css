@@ -1,0 +1,565 @@
+/* 定时规划面板：所有样式限定在本插件根节点内，颜色用宿主 AntD 变量，随主题切换。 */
+@scope (.mas-plugin-root[data-plugin-id='schedule_planner']) {
+.sp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sp-state {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.sp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: var(--ant-border-radius);
+  background: var(--ant-color-bg-container);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-title {
+  font-size: 15px;
+  color: var(--ant-color-text);
+}
+
+.panel-hint {
+  font-size: 12px;
+  color: var(--ant-color-text-secondary);
+}
+
+.panel-empty,
+.panel-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ant-color-text-secondary);
+}
+
+.panel-empty {
+  padding: 18px 0;
+  text-align: center;
+}
+
+.plan-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.plan-reset-select {
+  width: 90px;
+}
+
+.plan-reset-label {
+  white-space: nowrap;
+}
+
+/* 窄屏时星期切换横向滚动，不撑破页面。 */
+.plan-days {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.duration-row {
+  display: grid;
+  grid-template-columns: 16px minmax(80px, 200px) 1fr 160px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.duration-row:last-child {
+  border-bottom: none;
+}
+.plan-lanes {
+  --label-width: 200px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  user-select: none;
+}
+
+.plan-lanes.dragging {
+  cursor: grabbing;
+}
+
+.lane-axis {
+  position: relative;
+  height: 22px;
+  margin-left: var(--label-width);
+  font-size: 11px;
+  color: var(--ant-color-text-secondary);
+}
+
+.axis-tick {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.lane {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--ant-color-border-secondary);
+}
+
+.lane:last-child {
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.lane-head {
+  display: flex;
+  flex: 0 0 var(--label-width);
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-right: 8px;
+}
+
+.lane-order {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.lane-order .ant-btn {
+  height: 18px;
+  min-width: 22px;
+  padding: 0;
+}
+
+.lane-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.lane-name {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lane-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 62px;
+  overflow: hidden;
+}
+
+.track-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--ant-color-border-secondary);
+}
+
+.track-line.minor {
+  opacity: 0.45;
+}
+
+.busy-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ant-color-error) 14%, transparent) 0 4px,
+    transparent 4px 9px
+  );
+  pointer-events: none;
+}
+
+.reset-line,
+.now-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  pointer-events: none;
+}
+
+.reset-line {
+  border-left: 2px dashed var(--ant-color-warning);
+}
+
+.now-line {
+  border-left: 2px solid var(--ant-color-error);
+}
+
+.plan-ghost {
+  position: absolute;
+  top: 20px;
+  height: 34px;
+  border: 1px dashed var(--ant-color-text-quaternary);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.plan-block {
+  position: absolute;
+  top: 20px;
+  height: 34px;
+  min-width: 14px;
+  border: 1px solid var(--lane-color);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lane-color) 22%, var(--ant-color-bg-container));
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.plan-block:focus-visible,
+.plan-block.active {
+  box-shadow: 0 0 0 2px var(--ant-color-primary-border);
+  z-index: 2;
+}
+
+.plan-block.moved {
+  border-width: 2px;
+}
+
+.plan-block.guessed {
+  border-style: dashed;
+}
+
+.plan-block.warn {
+  border-color: var(--ant-color-warning);
+}
+
+.plan-block.clash {
+  border-color: var(--ant-color-error);
+  background: color-mix(in srgb, var(--ant-color-error) 18%, var(--ant-color-bg-container));
+}
+
+.block-tail {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 0 3px 3px 0;
+  background: color-mix(in srgb, var(--lane-color) 14%, transparent);
+  pointer-events: none;
+}
+
+/* 时刻写在块的左上方，块再窄也看得全。 */
+.block-time {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: -1px;
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ant-color-text);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .plan-lanes {
+    --label-width: 108px;
+  }
+
+  .lane-track {
+    height: 66px;
+  }
+
+  .plan-block,
+  .plan-ghost {
+    top: 20px;
+    height: 40px;
+  }
+}
+.plan-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.plan-basis {
+  width: 150px;
+}
+
+.plan-hint {
+  margin: 0;
+}
+
+.plan-hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+
+.plan-hours-slider {
+  flex: 1 1 240px;
+  min-width: 200px;
+  margin: 8px 6px;
+}
+
+.time-input {
+  width: 84px;
+}
+
+.auto-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 260px;
+}
+
+.auto-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.auto-start {
+  width: 100%;
+}
+
+.lane-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+
+.plan-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-row {
+  display: grid;
+  grid-template-columns: 16px 150px minmax(80px, 180px) 130px 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.plan-row:last-child {
+  border-bottom: none;
+}
+
+.plan-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.plan-was {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--ant-color-text-tertiary);
+}
+
+.plan-queue {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-length {
+  color: var(--ant-color-text-secondary);
+}
+
+.plan-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+}
+
+.plan-day-link {
+  margin-left: 8px;
+}
+
+.plan-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+}
+
+.stats-scroll {
+  overflow-x: auto;
+}
+
+.plan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.plan-th,
+.plan-td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.plan-th {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ant-color-text-secondary);
+}
+
+.cell-note {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ant-color-text-secondary);
+}
+
+.queue-cell {
+  font-weight: 600;
+}
+
+.num-input {
+  width: 110px;
+}
+
+.cap-hint {
+  margin-left: 4px;
+  color: var(--ant-color-text-tertiary);
+}
+
+.bad {
+  color: var(--ant-color-error);
+  font-weight: 600;
+}
+
+.busy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.busy-label {
+  width: 120px;
+}
+
+.busy-time {
+  width: 84px;
+}
+
+.busy-days {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.busy-wrap {
+  color: var(--ant-color-text-secondary);
+}
+
+.busy-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.change-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.cell-note.inline {
+  margin-left: 8px;
+  color: var(--ant-color-text-secondary);
+}
+
+.change-warn {
+  margin: 2px 0 0 16px;
+  font-size: 12px;
+  color: var(--ant-color-warning-text);
+}
+
+@media (max-width: 960px) {
+  .plan-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .plan-row {
+    grid-template-columns: 16px 1fr auto;
+    grid-template-areas:
+      'dot time length'
+      'dot queue queue'
+      'dot tags tags';
+  }
+
+  .plan-row .lane-dot {
+    grid-area: dot;
+  }
+
+  .plan-row .plan-time {
+    grid-area: time;
+  }
+
+  .plan-row .plan-queue {
+    grid-area: queue;
+  }
+
+  .plan-row .plan-length {
+    grid-area: length;
+    text-align: right;
+  }
+
+  .plan-row .plan-tags {
+    grid-area: tags;
+  }
+
+  .duration-row {
+    grid-template-columns: 16px 1fr auto;
+  }
+
+  .duration-row .plan-length {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+
+  .plan-reset {
+    width: 100%;
+  }
+}
+}

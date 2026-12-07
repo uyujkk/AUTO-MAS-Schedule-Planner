@@ -1,0 +1,13 @@
+{
+  "manifestVersion": 1,
+  "pages": {
+    "planner": {
+      "web": {
+        "entry": "planner.js",
+        "panelApi": 2,
+        "styles": ["planner.css"]
+      }
+    }
+  },
+  "bindings": [{ "surface": "tools", "page": "planner" }]
+}
