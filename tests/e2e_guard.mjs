@@ -6,6 +6,7 @@
 // 需要宿主带派发前检查（AUTO-MAS-Project/AUTO-MAS#2458）。用法：
 //   $env:MAS_HOST = '<AUTO-MAS 源码目录>'
 //   $env:MAS_PYTHON = '<宿主 .venv 的 python.exe>'
+//   $env:AUTO_MAS_UV_EXE = '<uv.exe>'  # 不在 PATH 里时
 //   node tests/e2e_guard.mjs
 import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
